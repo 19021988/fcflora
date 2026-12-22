@@ -8,4 +8,8 @@ public abstract class BasePage {
 		this.page = page;
 		page.waitForLoadState();
 	}
+	
+	public Page getPage() {
+		return page;
+	}
 }

@@ -11,9 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FCFPAgeTest extends BasePlaywrightTest{
 	
+	private FCFPage fcf;
+	
 	@Test
-	void openPageSuccessfully() {
-		FCFPage fcf = openPage();
+	void shouldUseNavbarSuccessfully() {
+		fcf = openPage();
 		
 		assertEquals("https://fcflora.ee/", fcf.getCurrentUrl());
 		assertThat(fcf.clubLogo).hasAttribute("alt", "FC Flora logo");
@@ -21,12 +23,12 @@ public class FCFPAgeTest extends BasePlaywrightTest{
 		fcf.team.click();
 		assertThat(fcf.team).hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
 		
-		fcf.womansTeam.click();
+		fcf.womanTeam.click();
 		assertThat(fcf.team).not().hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
-		assertThat(fcf.womansTeam).hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
+		assertThat(fcf.womanTeam).hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
 		
 		fcf.youth.click();
-		assertThat(fcf.womansTeam).not().hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
+		assertThat(fcf.womanTeam).not().hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
 		assertThat(fcf.youth).hasClass(Pattern.compile("(^|\\s)show(\\s|$)"));
 		
 		fcf.club.click();
@@ -48,6 +50,38 @@ public class FCFPAgeTest extends BasePlaywrightTest{
 		Page ePoodTab;
 		ePoodTab = page.waitForPopup(fcf.eShop::click);
 		ePoodTab.close();
+	}
+	
+	@Test
+	void shouldSearchAndTranslateSuccessfully() {
+		fcf = openPage();
+		
+		fcf.searchLink.click();
+		assertThat(fcf.searchInput).isEditable();
+		assertThat(fcf.searchSubmitButton).isVisible();
+		assertThat(fcf.searchSubmitButton).isEnabled();
+		assertThat(fcf.searchSubmitButton).hasText("OTSI");
+		
+		fcf.searchInput.fill("Testing");
+		fcf.searchSubmitButton.click();
+		fcf.getPage().goBack();
+		assertThat(fcf.clubLogo).isVisible();
+		
+		fcf.languageButton.click();
+		assertThat(fcf.team).containsText("SQUAD");
+		assertThat(fcf.womanTeam).containsText("WOMEN");
+		assertThat(fcf.club).containsText("CLUB");
+		assertThat(fcf.community).containsText("COMMUNITY");
+		assertThat(fcf.tickets).containsText("TICKETS");
+		assertThat(fcf.eShop).containsText("STORE");
+		
+		fcf.languageButton.click();
+		assertThat(fcf.team).containsText("MEESKOND");
+		assertThat(fcf.womanTeam).containsText("NAISKOND");
+		assertThat(fcf.club).containsText("KLUBI");
+		assertThat(fcf.community).containsText("KOGUKOND");
+		assertThat(fcf.tickets).containsText("PILETID");
+		assertThat(fcf.eShop).containsText("E-POOD");
 	}
 	
 	private FCFPage openPage() {
